@@ -1,5 +1,21 @@
 # sfm-tweaked
 
+## v20261127（2026-11-27）：基于 2025-05-25 版重构
+
+> **本版把底包从 2024-08-16（sing-box 1.10.0-alpha.29）换成 2025-05-25
+> （sing-box 1.9.3，内置 node / aapt，不再需要 Termux）。**
+> 规则源修复（5 个 404 的 UptonEdward 地址换成 CHIZI-0618，
+> 两个“@”复合集改本地）、哔哩哔哩三组规则接线、
+> 钉钉直连 / 儒雅 / 国内三个提供者接线、tproxy 入站恢复（默认关闭）、
+> tun 加 `udp_timeout` / `endpoint_independent_nat`。
+> 公开仓库版不含任何订阅内容：`outbound_providers` 为空，
+> 用之前请在面板里添加自己的提供者。
+> 上一版（v202608312000，2024 底包，38 个规则集）保留在 git 历史里，
+> tag `v202608312000`，可随时找回。
+> 以下详细说明（规则集数量、改动清单、内核分析等）描述的是上一版，
+> 新版以 `sfm/src/baseConfig.yaml` 为准。
+
+
 Magisk / KernelSU / APatch 模块 **神秘啊神秘（SingBox_For_Magisk）** 的配置层二改版。
 可直接刷入，也可以只取配置文件覆盖到已有安装。
 
@@ -18,9 +34,9 @@ Magisk / KernelSU / APatch 模块 **神秘啊神秘（SingBox_For_Magisk）** �
 |---|---|
 | 原模块 | 神秘啊神秘 / `SingBox_For_Magisk` |
 | **原作者** | **Puer_Nya** — GitHub [@PuerNya](https://github.com/PuerNya) |
-| 基于原版 | `version=202408160739` / `versionCode=8` |
-| 本版本 | `version=202608312000` / `versionCode=11` |
-| 内核 | [PuerNya/sing-box](https://github.com/PuerNya/sing-box) fork，基线 `1.10.0-alpha.29-067c81a7` |
+| 基于原版 | `version=202505252012` / `versionCode=20261127` |
+| 本版本 | `version=20261127` / `versionCode=20261127` |
+| 内核 | [PuerNya/sing-box](https://github.com/PuerNya/sing-box) fork，基线 `1.9.3`（2025 版内置） |
 
 **模块的全部功能实现都是原作者的作品** —— 定制 sing-box 内核、Node.js 面板、
 配置转换器、安装脚本、Web 前端、附带 App。本仓库一行都没改。
@@ -70,8 +86,8 @@ Magisk / KernelSU / APatch 模块 **神秘啊神秘（SingBox_For_Magisk）** �
 -versionCode=8
 -author=Puer_Nya
 +name=神秘啊神秘（二改版）
-+version=202608312000
-+versionCode=11
++version=20261127
++versionCode=20261127
 +author=Puer_Nya（二改：SyntaxJester）
 ```
 
@@ -290,7 +306,7 @@ HTTPDNS 不拦干净，App 会绕过所有 DNS 规则直接拿真实 IP，分流
 从 [Releases](../../releases) 下载 zip，用 Magisk / KernelSU / APatch 刷入。
 
 zip 里附带了 `CREDITS.md`、`LICENSE` 和 `UPSTREAM_SHA256.txt` ——
-刷入前可以先解开核对原作者的 58 个文件没被动过：
+刷入前可以先解开核对原作者的文件没被动过（见 UPSTREAM_SHA256.txt）：
 
 ```bash
 unzip -q SingBox_For_Magisk-tweaked-*.zip -d /tmp/chk && cd /tmp/chk
@@ -300,7 +316,7 @@ sha256sum -c UPSTREAM_SHA256.txt | grep -cv ': OK$'   # 应输出 0
 前置条件与原版相同：
 
 - **arm64** 设备
-- 装了 **Termux**，且在 Termux 里 `pkg install nodejs aapt`
+- 不需要 Termux（已内置 node / aapt）
 - 从 Magisk/KernelSU/APatch app 刷（不支持 Recovery）
 
 刷入后重启，访问面板（KernelSU/APatch 用 WebUI，Magisk 用自动安装的 App），
@@ -402,7 +418,7 @@ pidof node && pidof singBox
 
 ### 规则集已全部预置，首启不需要联网
 
-`sfm/RuleProviders/` 里放了全部 **32 个 `.srs` 文件**（27 个远程规则集 + 5 个原版自带的本地集），
+`sfm/RuleProviders/` 里放了全部 **16 个 `.srs` 文件**，
 所以首次启动**不联网也能起来**。
 
 这一点值得单独说，因为 `remote` 类型的 `rule_set` 有个容易踩的坑：

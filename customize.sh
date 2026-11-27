@@ -36,38 +36,16 @@ else
   abort    "*********************************************************"
 fi
 
-if [ "$(cat ${PACKAGELIST} | grep ${TERMUXPKGNAME})" = "" ] ; then
-  ui_print "*********************************************************"
-  ui_print "! 检测到未安装 termux app，请安装后再刷写本模块，3s 后为您自动跳转下载页"
-  ui_print "*********************************************************"
-  sleep 3
-  am start -a android.intent.action.VIEW -d "https://f-droid.org/repo/com.termux_118.apk"
-  abort
-fi
+export PATH=${MODPATH}/sfm/bin:${DATADIR}/bin:$PATH
+export LD_LIBRARY_PATH=/system/lib64:/system/lib
 
-export PATH=/data/data/com.termux/files/usr/bin:/data/data/com.termux/files/usr/bin/applets:$PATH
-export LD_LIBRARY_PATH=/data/data/com.termux/files/usr/lib
-
-if [ $(dpkg -l | grep ^ii | grep nodejs) == "" ] ; then
+if [ "$(command -v node)" = "" ] ; then
   ui_print "*********************************************************"
-  ui_print "! 检测到未在 termux 中安装 node 环境，请安装后再刷写本模块"
+  ui_print "! 未检测到 node，请重新下载刷写本模块"
   abort    "*********************************************************"
-elif [ $(dpkg -l | grep ^ii | grep aapt) == "" ] ; then
+elif [ "$(command -v aapt)" = "" ] ; then
   ui_print "*********************************************************"
-  ui_print "! 检测到未在 termux 中安装 aapt 环境，请安装后再刷写本模块"
-  abort    "*********************************************************"
-fi
-
-NODESTATUS=$(node -v > /dev/null 2>&1; echo $?)
-AAPTSTATUS=$(aapt v > /dev/null 2>&1; echo $?)
-
-if [ "${NODESTATUS}" != "" ] && [ "${NODESTATUS}" != "0" ] ; then
-  ui_print "*********************************************************"
-  ui_print "! node 损坏，请修复后再刷写本模块"
-  abort    "*********************************************************"
-elif [ "${AAPTSTATUS}" != "" ] && [ "${AAPTSTATUS}" != "0" ] ; then
-  ui_print "*********************************************************"
-  ui_print "! aapt 损坏，请修复后再刷写本模块"
+  ui_print "! 未检测到 aapt，请重新下载刷写本模块"
   abort    "*********************************************************"
 fi
 
@@ -264,7 +242,7 @@ else
   install_app
 fi
 
-ui_print "- 开始设置环境权限"
+ui_print "- 开始设置环境权限，后端秘钥为node"
 set_perm_recursive ${DATADIR} 0 0 7777 7777
 
 start_process

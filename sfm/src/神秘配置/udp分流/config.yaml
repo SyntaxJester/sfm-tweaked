@@ -1,0 +1,12 @@
+apMode:
+  enabled: true
+  compatibilityMode: true
+startWithSingBox: true
+bindHost: 0.0.0.0
+authorizationKey: node
+autoDownSub: false
+autoDownGeo:
+  enabled: false
+  lastDownTime: 0
+ipv6: true
+immediateProtect: true

@@ -4,7 +4,7 @@ LOGDIR="${DATADIR}/src/log"
 PACKAGELIST="/data/system/packages.list"
 TERMUXPKGNAME="com.termux"
 WORKDIR=$(cd $(dirname $0); pwd)
-RAWCONTENT="借助魔法的力量使用 sing-box 进行代理"
+RAWCONTENT="借助魔法的力量使用 sing-box 进行代理（二改只增加国内UDP和内置环境，使用说明在sfm目录下）"
 
 link_ip_forward() {
   while [[ ! -f /data/misc/net/rt_tables ]]; do
@@ -57,24 +57,19 @@ if [ -f "${WORKDIR}/start" ] ; then
   install_app
 fi
 
-if [ "$(cat ${PACKAGELIST} | grep ${TERMUXPKGNAME})" = "" ] ; then
-  sed -i "6cdescription=[缺少 termux]${RAWCONTENT}" ${WORKDIR}/module.prop
-  exit 1
-fi
+export PATH=/data/adb/sfm/bin:$PATH
+export LD_LIBRARY_PATH=/system/lib64:/system/lib
 
-export PATH=/data/data/com.termux/files/usr/bin:/data/data/com.termux/files/usr/bin/applets:$PATH
-export LD_LIBRARY_PATH=/data/data/com.termux/files/usr/lib
-
-if [ "$(dpkg -l | grep ^ii | grep nodejs)" == "" ] ; then
+if [ -z "$(command -v node)" ] ; then
   sed -i "6cdescription=[缺少 node]${RAWCONTENT}" ${WORKDIR}/module.prop
   exit 1
-elif [ "$(dpkg -l | grep ^ii | grep aapt)" == "" ] ; then
+elif [ -z "$(command -v aapt)" ] ; then
   sed -i "6cdescription=[缺少 aapt]${RAWCONTENT}" ${WORKDIR}/module.prop
   exit 1
 fi
 
 NODESTATUS=$(node -v >/dev/null 2>&1; echo $?)
-AAPTSTATUS=$(aapt v >/dev/null 2>&1; echo $?)
+AAPTSTATUS=$(aapt version >/dev/null 2>&1; echo $?)
 
 if [ "${NODESTATUS}" != "" ] && [ "${NODESTATUS}" != "0" ] ; then
   sed -i "6cdescription=[node 环境损坏]${RAWCONTENT}" ${WORKDIR}/module.prop

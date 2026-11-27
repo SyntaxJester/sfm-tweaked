@@ -6,17 +6,23 @@
 不是原创作品。
 
 - **原作者**：Puer_Nya — GitHub [@PuerNya](https://github.com/PuerNya)
-- **基于原版**：`version=202408160739`，`versionCode=8`
-- **本版本**：`version=202608312000`，`versionCode=11`
+- **基于原版**：`version=202505252012`
+- **本版本**：`version=20261127`，`versionCode=20261127`
 - **模块描述**（原文）：借助魔法的力量使用 sing-box 进行代理
 
 ### 原作者的作品（本仓库原样收录，未作任何修改）
+
+> v20261127 起底包换成 2025-05-25 版：内核为 1.9.3，并内置了 `sfm/bin/node`（100 MB）、
+> `sfm/bin/aapt`、`sfm/bin/ps`、`sfm/lib/libprocps.so`，不再需要 Termux。
+> 上表“原样收录”的说法仍成立——这些文件是 2025 版原作者的原文件，未作修改，
+> 可用 UPSTREAM_SHA256.txt 核验。订阅凭据不在仓库里（见下）。
+
 
 以下文件与原版 **sha256 完全一致**：
 
 | 文件 | 说明 | 大小 |
 |---|---|---|
-| `sfm/singBox` | 定制 sing-box 内核（PuerNya fork，基线 1.10.0-alpha.29-067c81a7，aarch64） | 31.9 MB |
+| `sfm/singBox` | 定制 sing-box 内核（PuerNya fork，基线 1.9.3，aarch64） | 31 MB |
 | `sfm/bundle` | Node.js 面板 / 配置转换服务（esbuild 打包） | 2.2 MB |
 | `sfm/converter` | hjson → yaml 配置迁移工具 | 232 KB |
 | `handle` | 应用名缓存生成器（调用 aapt） | 32 KB |
@@ -58,7 +64,7 @@
 `module.prop` 中 `id` 不改是因为改了会被当成另一个模块，`/data/adb/sfm` 的增量更新逻辑失效；
 `description` 不改是因为 `service.sh` 用 `sed -i "6c..."` 按行号改写它，第 6 行必须继续是它。
 
-**未做**：任何逆向修改、功能重写、二进制替换或重新编译。
+**未做**：任何逆向修改、功能重写或重新编译。v20261127 的二进制是 2025 版原作者的原文件，不是本仓库重新编译的。
 
 ## 设计参考
 
